@@ -28,20 +28,20 @@ const Section: React.FC<SectionProps> = ({ section }) => {
   const [isExpanded, setIsExpanded] = useState(true)
   const [expandedItems, setExpandedItems] = useState<{ [key: string]: boolean }>({})
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false)
-  const [modalId, setModalId] = useState<string>('')
   const [personalData, setPersonalData] = useState<personalDataProps>(variable)
+  const [modalData, setModalData] = useState<any>({})
 
-  const toggleSubItems = (itemTitle: string, modal: string) => {
+  const toggleSubItems = (itemTitle: string, modal: string, item: object) => {
     setExpandedItems((prev) => ({
       ...prev,
       [itemTitle]: !prev[itemTitle],
     }))
+    setModalData(item)
     setIsModalVisible(true)
-    setModalId(modal)
   }
 
   const handleSave = (name: string) => {
-    setPersonalData({ ...personalData, [modalId]: name })
+    setPersonalData({ ...personalData, [modalData.value]: name })
     setIsModalVisible(false)
     Alert.alert('Name Saved', `Name saved as: ${name}`)
   }
@@ -83,7 +83,7 @@ const Section: React.FC<SectionProps> = ({ section }) => {
                 className='flex flex-row items-center justify-between shadow-sm gap-2 w-full'
                 onPress={() => {
                   if (item.subItems == null)
-                    toggleSubItems(item.title, item.value ? item.value : '')
+                    toggleSubItems(item.title, item.value ? item.value : '', item)
                   else
                     setExpandedItems((prev) => ({
                       ...prev,
@@ -136,7 +136,7 @@ const Section: React.FC<SectionProps> = ({ section }) => {
                     <TouchableOpacity
                       className='m-6 flex-row items-center py-1 flex w-full'
                       onPress={() => {
-                        toggleSubItems(subItem.title, subItem.value ? subItem.value : '')
+                        toggleSubItems(subItem.title, subItem.value ? subItem.value : '', subItem)
                       }}
                     >
                       <MaterialIcons
@@ -179,8 +179,8 @@ const Section: React.FC<SectionProps> = ({ section }) => {
         visible={isModalVisible}
         onClose={() => setIsModalVisible(false)}
         onSave={handleSave}
-        modalId={modalId}
-        input={personalData[modalId] ? personalData[modalId].toString() : ''}
+        modalData={modalData}
+        input={personalData[modalData.value] ? personalData[modalData.value].toString() : ''}
       />
     </View>
   )

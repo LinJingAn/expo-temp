@@ -3,12 +3,18 @@ import { Modal, View, Text, TextInput, TouchableOpacity, Platform } from 'react-
 import { Ionicons } from '@expo/vector-icons'
 import DateTimePicker from '@react-native-community/datetimepicker'
 
+interface modalDataProps {
+  title: string
+  completed: boolean
+  value: string
+}
+
 interface DashboardModalProps {
   visible: boolean
   onClose: () => void
   onSave: (name: string) => void
   input: string
-  modalId: string
+  modalData: modalDataProps
 }
 
 const DashboardModal: React.FC<DashboardModalProps> = ({
@@ -16,7 +22,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   onClose,
   onSave,
   input,
-  modalId,
+  modalData,
 }) => {
   const [inputvalue, setInputvalue] = useState<string>('')
   const [showDatePicker, setShowDatePicker] = useState(false)
@@ -35,16 +41,21 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   useEffect(() => {
     if (visible) {
       setInputvalue(input)
-      console.log('Modal ID:', modalId)
+      console.log('Modal ID:', modalData.value)
+      console.log(modalData)
     }
   }, [visible])
 
-  if (modalId === 'name' || modalId === 'certificateNumber' || modalId === 'ftn') {
+  if (
+    modalData.value === 'name' ||
+    modalData.value === 'certificateNumber' ||
+    modalData.value === 'ftn'
+  ) {
     return (
       <Modal visible={visible} transparent animationType='fade'>
         <View className='flex-1 bg-black/50 justify-center items-center'>
           <View className='bg-white w-[90%] rounded-xl p-5'>
-            <Text className='text-lg font-semibold mb-4'>Name as it appears on Certificate</Text>
+            <Text className='text-lg font-semibold mb-4'>{modalData.title}</Text>
 
             <Text className='text-sm text-gray-700 mb-1'>Name (First, Middle, Last)</Text>
 
@@ -85,7 +96,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
         </View>
       </Modal>
     )
-  } else if (modalId === 'date') {
+  } else if (modalData.value === 'date') {
     return (
       <Modal visible={visible} transparent animationType='fade'>
         <View className='flex-1 bg-black/50 justify-center items-center'>
