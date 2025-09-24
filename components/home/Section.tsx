@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { View, Text, TouchableOpacity, FlatList, Alert } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 
@@ -9,14 +9,14 @@ interface Item {
   title: string
   completed: boolean
   subItems?: Item[]
-  value?: string
+  value: string
+  category: string
 }
 
 interface SectionProps {
   section: {
     title: string
     items: Item[]
-    category: string
   }
 }
 
@@ -31,7 +31,7 @@ const Section: React.FC<SectionProps> = ({ section }) => {
   const [personalData, setPersonalData] = useState<personalDataProps>(variable)
   const [modalData, setModalData] = useState<any>({})
 
-  const toggleSubItems = (itemTitle: string, modal: string, item: object) => {
+  const toggleSubItems = (itemTitle: string, item: object) => {
     setExpandedItems((prev) => ({
       ...prev,
       [itemTitle]: !prev[itemTitle],
@@ -82,8 +82,7 @@ const Section: React.FC<SectionProps> = ({ section }) => {
               <TouchableOpacity
                 className='flex flex-row items-center justify-between shadow-sm gap-2 w-full'
                 onPress={() => {
-                  if (item.subItems == null)
-                    toggleSubItems(item.title, item.value ? item.value : '', item)
+                  if (item.subItems == null) toggleSubItems(item.title, item)
                   else
                     setExpandedItems((prev) => ({
                       ...prev,
@@ -107,7 +106,7 @@ const Section: React.FC<SectionProps> = ({ section }) => {
                     personalData[item.value].toString().length !== 0 && (
                       <Text>{personalData[item.value].toString()}</Text>
                     )}
-                  <Text className='bg-[#13d8c4] rounded-xl p-[2px]'>{section.category}</Text>
+                  <Text className='bg-[#13d8c4] rounded-xl p-[2px]'>{item.category}</Text>
                 </View>
 
                 {item.subItems && item.subItems.length > 0 && (
@@ -136,7 +135,7 @@ const Section: React.FC<SectionProps> = ({ section }) => {
                     <TouchableOpacity
                       className='m-6 flex-row items-center py-1 flex w-full'
                       onPress={() => {
-                        toggleSubItems(subItem.title, subItem.value ? subItem.value : '', subItem)
+                        toggleSubItems(subItem.title, subItem)
                       }}
                     >
                       <MaterialIcons
@@ -155,7 +154,7 @@ const Section: React.FC<SectionProps> = ({ section }) => {
                           personalData[subItem.value].toString().length !== 0 && (
                             <Text>{personalData[subItem.value].toString()}</Text>
                           )}
-                        <Text className='bg-[#13d8c4] rounded-xl p-[2px]'>{section.category}</Text>
+                        <Text className='bg-[#13d8c4] rounded-xl p-[2px]'>{item.category}</Text>
                       </View>
                       <TouchableOpacity>
                         <MaterialIcons

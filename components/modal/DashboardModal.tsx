@@ -7,6 +7,7 @@ interface modalDataProps {
   title: string
   completed: boolean
   value: string
+  category: string
 }
 
 interface DashboardModalProps {
@@ -41,150 +42,162 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   useEffect(() => {
     if (visible) {
       setInputvalue(input)
-      console.log('Modal ID:', modalData.value)
       console.log(modalData)
     }
   }, [visible])
 
-  if (
-    modalData.value === 'name' ||
-    modalData.value === 'certificateNumber' ||
-    modalData.value === 'ftn'
-  ) {
-    return (
-      <Modal visible={visible} transparent animationType='fade'>
-        <View className='flex-1 bg-black/50 justify-center items-center'>
-          <View className='bg-white w-[90%] rounded-xl p-5'>
-            <Text className='text-lg font-semibold mb-4'>{modalData.title}</Text>
+  if (modalData.category === 'identification') {
+    if (modalData.value === 'date') {
+      return (
+        <Modal visible={visible} transparent animationType='fade'>
+          <View className='flex-1 bg-black/50 justify-center items-center'>
+            <View className='bg-white w-[90%] rounded-xl p-5'>
+              <Text className='text-lg font-semibold mb-4'>Date of Birth</Text>
 
-            <Text className='text-sm text-gray-700 mb-1'>Name (First, Middle, Last)</Text>
-
-            <TextInput
-              className='border border-gray-300 rounded-md px-4 py-2 mb-2'
-              placeholder='Enter your name as shown on certificate'
-              value={inputvalue}
-              onChangeText={(text) => setInputvalue(text)}
-            />
-
-            <Text className='text-xs text-gray-500 mb-4'>
-              Format: First, Middle, Last (include commas)
-            </Text>
-
-            <TouchableOpacity
-              className='flex-row items-center mb-5 justify-center'
-              onPress={() => console.log('Camera coming soon!')}
-            >
-              <Ionicons name='camera-outline' size={20} color='black' />
-              <Text className='ml-2 text-base'>Capture Certificate Photo</Text>
-            </TouchableOpacity>
-
-            <View className='flex-col justify-between gap-2'>
               <TouchableOpacity
-                onPress={() => onSave(inputvalue)}
-                className='bg-teal-500 px-4 py-2 rounded-md'
+                onPress={() => showMode()}
+                className='bg-purple-800 px-4 py-2 rounded-md flex flex-row items-center'
               >
-                <Text className='text-white font-medium text-center'>Save</Text>
+                <Ionicons name='calendar-outline' size={20} color='white' />
+                <Text className='text-white font-medium text-left pl-2'>
+                  {date.getFullYear().toString() +
+                    '/' +
+                    (date.getMonth() + 1).toString() +
+                    '/' +
+                    date.getDate().toString()}
+                </Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={onClose}
-                className='px-4 py-2 rounded-md border border-gray-300'
-              >
-                <Text className='text-gray-600 text-center'>Cancel</Text>
-              </TouchableOpacity>
+
+              {showDatePicker && (
+                <DateTimePicker
+                  value={date}
+                  mode='date'
+                  display='default'
+                  onChange={onChangeDate}
+                />
+              )}
+
+              <View className='flex-col justify-between gap-2 pt-4'>
+                <TouchableOpacity
+                  onPress={() => onSave(inputvalue)}
+                  className='bg-teal-500 px-4 py-2 rounded-md'
+                >
+                  <Text className='text-white font-medium text-center'>Save</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={onClose}
+                  className='px-4 py-2 rounded-md border border-gray-300'
+                >
+                  <Text className='text-gray-600 text-center'>Cancel</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
-      </Modal>
-    )
-  } else if (modalData.value === 'date') {
-    return (
-      <Modal visible={visible} transparent animationType='fade'>
-        <View className='flex-1 bg-black/50 justify-center items-center'>
-          <View className='bg-white w-[90%] rounded-xl p-5'>
-            <Text className='text-lg font-semibold mb-4'>Date of Birth</Text>
+        </Modal>
+      )
+    } else if (modalData.value === 'ftn') {
+      return (
+        <Modal visible={visible} transparent animationType='fade'>
+          <View className='flex-1 bg-black/50 justify-center items-center'>
+            <View className='bg-white w-[90%] rounded-xl p-5'>
+              <Text className='text-lg font-semibold mb-4'>{modalData.title}</Text>
 
-            <TouchableOpacity
-              onPress={() => showMode()}
-              className='bg-purple-800 px-4 py-2 rounded-md flex flex-row items-center'
-            >
-              <Ionicons name='calendar-outline' size={20} color='white' />
-              <Text className='text-white font-medium text-left pl-2'>
-                {date.getFullYear().toString() +
-                  '/' +
-                  (date.getMonth() + 1).toString() +
-                  '/' +
-                  date.getDate().toString()}
+              <Text className='text-sm text-gray-700 mb-1'>Name (First, Middle, Last)</Text>
+
+              <TextInput
+                className='border border-gray-300 rounded-md px-4 py-2 mb-2'
+                placeholder='Enter your name as shown on certificate'
+                value={inputvalue}
+                onChangeText={(text) => setInputvalue(text)}
+              />
+
+              <Text className='text-xs text-gray-500 mb-4'>
+                Format: First, Middle, Last (include commas)
               </Text>
-            </TouchableOpacity>
 
-            {showDatePicker && (
-              <DateTimePicker value={date} mode='date' display='default' onChange={onChangeDate} />
-            )}
+              {modalData.value === 'ftn' ? (
+                <TouchableOpacity
+                  className='flex-row items-center mb-5 justify-center'
+                  onPress={() => console.log('Camera coming soon!')}
+                >
+                  <Ionicons name='open-outline' size={20} color='black' />
+                  <Text className='ml-2 text-base'>Capture Certificate Photo</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  className='flex-row items-center mb-5 justify-center'
+                  onPress={() => console.log('Camera coming soon!')}
+                >
+                  <Ionicons name='camera-outline' size={20} color='black' />
+                  <Text className='ml-2 text-base'>Capture Certificate Photo</Text>
+                </TouchableOpacity>
+              )}
 
-            <View className='flex-col justify-between gap-2 pt-4'>
-              <TouchableOpacity
-                onPress={() => onSave(inputvalue)}
-                className='bg-teal-500 px-4 py-2 rounded-md'
-              >
-                <Text className='text-white font-medium text-center'>Save</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={onClose}
-                className='px-4 py-2 rounded-md border border-gray-300'
-              >
-                <Text className='text-gray-600 text-center'>Cancel</Text>
-              </TouchableOpacity>
+              <View className='flex-col justify-between gap-2'>
+                <TouchableOpacity
+                  onPress={() => onSave(inputvalue)}
+                  className='bg-teal-500 px-4 py-2 rounded-md'
+                >
+                  <Text className='text-white font-medium text-center'>Save</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={onClose}
+                  className='px-4 py-2 rounded-md border border-gray-300'
+                >
+                  <Text className='text-gray-600 text-center'>Cancel</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
-      </Modal>
-    )
-  } else {
-    return (
-      <Modal visible={visible} transparent animationType='fade'>
-        <View className='flex-1 bg-black/50 justify-center items-center'>
-          <View className='bg-white w-[90%] rounded-xl p-5'>
-            <Text className='text-lg font-semibold mb-4'>Name as it appears on Certificate</Text>
+        </Modal>
+      )
+    } else {
+      return (
+        <Modal visible={visible} transparent animationType='fade'>
+          <View className='flex-1 bg-black/50 justify-center items-center'>
+            <View className='bg-white w-[90%] rounded-xl p-5'>
+              <Text className='text-lg font-semibold mb-4'>Name as it appears on Certificate</Text>
 
-            <Text className='text-sm text-gray-700 mb-1'>Name (First, Middle, Last)</Text>
+              <Text className='text-sm text-gray-700 mb-1'>Name (First, Middle, Last)</Text>
 
-            <TextInput
-              className='border border-gray-300 rounded-md px-4 py-2 mb-2'
-              placeholder='Enter your name as shown on certificate'
-              value={inputvalue}
-              onChangeText={(text) => setInputvalue(text)}
-            />
+              <TextInput
+                className='border border-gray-300 rounded-md px-4 py-2 mb-2'
+                placeholder='Enter your name as shown on certificate'
+                value={inputvalue}
+                onChangeText={(text) => setInputvalue(text)}
+              />
 
-            <Text className='text-xs text-gray-500 mb-4'>
-              Format: First, Middle, Last (include commas)
-            </Text>
+              <Text className='text-xs text-gray-500 mb-4'>
+                Format: First, Middle, Last (include commas)
+              </Text>
 
-            <TouchableOpacity
-              className='flex-row items-center mb-5 justify-center'
-              onPress={() => console.log('Camera coming soon!')}
-            >
-              <Ionicons name='camera-outline' size={20} color='black' />
-              <Text className='ml-2 text-base'>Capture Certificate Photo</Text>
-            </TouchableOpacity>
-
-            <View className='flex-col justify-between gap-2'>
               <TouchableOpacity
-                onPress={() => onSave(inputvalue)}
-                className='bg-teal-500 px-4 py-2 rounded-md'
+                className='flex-row items-center mb-5 justify-center'
+                onPress={() => console.log('Camera coming soon!')}
               >
-                <Text className='text-white font-medium text-center'>Save</Text>
+                <Ionicons name='camera-outline' size={20} color='black' />
+                <Text className='ml-2 text-base'>Capture Certificate Photo</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={onClose}
-                className='px-4 py-2 rounded-md border border-gray-300'
-              >
-                <Text className='text-gray-600 text-center'>Cancel</Text>
-              </TouchableOpacity>
+
+              <View className='flex-col justify-between gap-2'>
+                <TouchableOpacity
+                  onPress={() => onSave(inputvalue)}
+                  className='bg-teal-500 px-4 py-2 rounded-md'
+                >
+                  <Text className='text-white font-medium text-center'>Save</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={onClose}
+                  className='px-4 py-2 rounded-md border border-gray-300'
+                >
+                  <Text className='text-gray-600 text-center'>Cancel</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
-      </Modal>
-    )
+        </Modal>
+      )
+    }
   }
 }
 
